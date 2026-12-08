@@ -80,6 +80,11 @@ button, input, select { font: inherit; color: inherit; }
 .app-source { font-size: 13px; font-weight: 500; color: var(--muted); }
 .app-source:hover, .app-source:focus-visible { color: var(--accent-strong); }
 .learn-source { flex-basis: 100%; margin: 6px 0 0; font-size: 13px; line-height: 1.5; }
+
+/* Printland : profils machine embarqués (P1S / H2S) dans l'étape 3 */
+.workshop { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; display: grid; gap: 8px; }
+.workshop .group-title { font-weight: 600; font-size: 14.5px; color: var(--fg); }
+.workshop .hint { margin: 0; }
 .learn-note { margin: 0; }
 .breadcrumb { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 1120px; margin: 0 auto; padding: 16px 16px 0; color: var(--muted); font-size: 14px; }
 .breadcrumb a { color: var(--accent-strong); }

@@ -4,6 +4,7 @@ import { allParams, defaultValues, matchingPreset, round, sanitize, settleLimits
 import { track } from './track';
 import type { BuildResult, Message, ParamValues } from './core/types';
 import { loadProfile, profileFromFile, saveProfile, type StoredProfile } from './export/profile';
+import { WORKSHOP, workshopProfile } from './data/workshop';
 import { PROJECT_EXT, ProjectError, readProject, writeProject } from './export/project';
 import { GeometryClient } from './geometry/client';
 import { detectLanguage, languageFromPath, languages, loadLanguage, onLanguageChange, setLanguage, shapeKey, t } from './i18n';
@@ -785,13 +786,104 @@ $<HTMLInputElement>('profileFile').addEventListener('change', async (e) => {
     profileInfo.textContent = t(err instanceof Error ? err.message : 'profile.errNotProject');
     return;
   }
+  // un profil importé à la main remplace le choix d'atelier (la puce « aucun » s'allume)
+  workshopId = null;
+  try {
+    localStorage.removeItem(WORKSHOP_KEY);
+  } catch {
+    /* private mode */
+  }
+  renderWorkshop();
   renderProfile();
 });
 $('profileClear').addEventListener('click', () => {
   profile = null;
   saveProfile(null);
+  setWorkshop(null);
   renderProfile();
 });
+
+// ------------------------------------------------ Atelier Printland (profils embarqués)
+// P1S / H2S : un clic règle la machine, le plateau et les réglages du 3MF, sans importer de
+// fichier. Le profil choisi prend le même chemin qu'un profil importé (plateau,
+// avertissements « ça ne tient pas », Metadata/project_settings.config).
+const WORKSHOP_KEY = 'workshop.printer';
+let workshopId: string | null = (() => {
+  try {
+    return localStorage.getItem(WORKSHOP_KEY);
+  } catch {
+    return null;
+  }
+})();
+
+function setWorkshop(id: string | null, rebuildBed = true): void {
+  const w = workshopProfile(id);
+  workshopId = w?.id ?? null;
+  try {
+    if (workshopId) localStorage.setItem(WORKSHOP_KEY, workshopId);
+    else localStorage.removeItem(WORKSHOP_KEY);
+  } catch {
+    /* private mode */
+  }
+  profile = w;
+  saveProfile(profile);
+  renderProfile();
+  // les formes raisonnent sur un carré : on leur donne le plus petit côté du plateau
+  if (w && typeof values.bedSize === 'number' && values.bedSize !== w.bedSize) {
+    values = sanitize(shape, { ...values, bedSize: w.bedSize });
+    panels.forEach((p) => p.setValues(values));
+    if (rebuildBed) rebuild();
+  }
+  renderWorkshop();
+}
+
+const workshopChips = $('workshopChips');
+
+function renderWorkshop(): void {
+  workshopChips.replaceChildren();
+  const chip = (id: string | null, label: string, title?: string) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(workshopId === id));
+    b.tabIndex = workshopId === id ? 0 : -1;
+    b.textContent = label;
+    if (title) b.title = title;
+    b.addEventListener('click', () => setWorkshop(id));
+    workshopChips.append(b);
+  };
+  chip(null, t('workshop.none'));
+  for (const w of WORKSHOP) chip(w.id, `${w.label} · ${w.bed[0]}×${w.bed[1]}`, `${w.printer} — ${w.print}`);
+}
+// the row is a radio group like the presets: arrows move the choice
+workshopChips.addEventListener('keydown', (e) => {
+  if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+  const items = [...workshopChips.querySelectorAll<HTMLButtonElement>('.chip')];
+  const at = items.findIndex((b) => b.getAttribute('aria-checked') === 'true');
+  let next = at < 0 ? 0 : at;
+  if (e.key === 'Home') next = 0;
+  else if (e.key === 'End') next = items.length - 1;
+  else next = (at + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+  e.preventDefault();
+  items[next].focus();
+  items[next].click();
+});
+
+// reprise au chargement : la machine choisie la dernière fois, sans rebuild supplémentaire
+{
+  const w = workshopProfile(workshopId);
+  if (w) {
+    profile = w;
+    saveProfile(profile);
+    if (typeof values.bedSize === 'number' && values.bedSize !== w.bedSize) {
+      values = sanitize(shape, { ...values, bedSize: w.bedSize });
+      panels.forEach((p) => p.setValues(values));
+    }
+  }
+  renderWorkshop();
+}
+
 
 const downloadStl = wireExports(
   {
@@ -1199,6 +1291,7 @@ function translateStatic(): void {
   panels.forEach((p) => p.render());
   renderShapes();
   renderPresets();
+  renderWorkshop();
   pictures.render();
   if (noViewer) showNoViewer();
   renderProfile();

@@ -20,6 +20,48 @@ ici, et l'application y renvoie depuis son pied de page.
 | `src/style.css` | 4 règles pour `.app-source` et `.learn-source` | mise en forme de la mention |
 | `public/robots.txt` | `Disallow: /` (remplace l'`Allow` + sitemap de l'amont) | outil interne, hors indexation |
 | `.deploy/`, `deploy.sh` | ajoutés | déploiement FTP (voir plus bas) |
+| `src/data/workshop/*.json`, `src/data/workshop.ts`, étape 3 | **profils « Atelier Printland » P1S et H2S embarqués** | plus rien à importer : un clic règle la machine, le plateau et le 3MF |
+| `scripts/make-workshop-profile.py` | ajouté | régénère un profil depuis un vrai projet Bambu Studio |
+
+## Profils Atelier Printland (P1S / H2S)
+
+L'étape 3 propose **Aucune / P1S · 256×256 / H2S · 340×320**. Le choix règle d'un coup le
+plateau (avertissements « ça ne tient pas », disposition des pièces) et le
+`Metadata/project_settings.config` du 3MF, puis il est mémorisé dans le navigateur.
+
+Les deux profils viennent de **vrais projets Bambu Studio de l'atelier**, pas de réglages
+inventés :
+
+| Profil | Source | Machine | Plateau |
+| --- | --- | --- | --- |
+| `p1s` | `0196+Espeon+SPLIT-plateau1-PLA-P1S.gcode.3mf` (BambuStudio-02.09.02.62) | Bambu Lab P1S 0.4 nozzle | 256 × 256 |
+| `h2s` | `PRNT-0018-PLA-H2S.gcode.3mf` (BambuStudio-02.08.01.55) | Bambu Lab H2S 0.4 nozzle | 340 × 320 |
+
+Seules quatre clés sont surchargées, et le preset est renommé pour que ça se voie dans le
+slicer (`0.12mm Litho Printland @BBL P1S`) :
+
+```
+layer_height           0.12     (les guides de l'amont recommandent 0,1–0,12)
+sparse_infill_density  100%     (une lithophanie est pleine : c'est la lumière qui passe)
+enable_support         0
+brim_type              no_brim
+```
+
+Tout le reste — machine, réglages filament réellement utilisés, gcode de début — est repris
+tel quel du projet source. **Le nom de filament n'est pas réécrit sans ses valeurs** : un
+profil dont le nom ne correspond pas aux réglages est un piège.
+
+Régénérer (après un nouveau projet de référence) :
+
+```bash
+python3 scripts/make-workshop-profile.py <projet.gcode.3mf> p1s P1S 256 256 256
+python3 scripts/make-workshop-profile.py <projet.gcode.3mf> h2s H2S 340 320 320
+npm test   # test/workshop.test.ts vérifie nom, plateau et surcharges
+```
+
+Les formes raisonnent sur un **carré** : elles reçoivent le plus petit côté du plateau
+(`bedSize` 256 pour la P1S, 320 pour la H2S) ; la disposition et les avertissements du
+3MF, eux, utilisent le plateau réel (340 × 320).
 
 Le `<link rel="canonical" href="https://lithobox.app/">` de l'amont est **conservé
 volontairement** : si un moteur ignore `robots.txt`, il attribue la page à l'amont au lieu
