@@ -74,6 +74,12 @@ button, input, select { font: inherit; color: inherit; }
 .learn-links { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
 .learn-links span { color: var(--fg); font-weight: 600; }
 .learn-footer a { color: var(--accent-strong); }
+
+/* Printland : mention de la source (AGPL-3.0) dans le pied de page de l'app et dans #learn */
+.app-footer { flex-wrap: wrap; gap: 0 4px; }
+.app-source { font-size: 13px; font-weight: 500; color: var(--muted); }
+.app-source:hover, .app-source:focus-visible { color: var(--accent-strong); }
+.learn-source { flex-basis: 100%; margin: 6px 0 0; font-size: 13px; line-height: 1.5; }
 .learn-note { margin: 0; }
 .breadcrumb { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 1120px; margin: 0 auto; padding: 16px 16px 0; color: var(--muted); font-size: 14px; }
 .breadcrumb a { color: var(--accent-strong); }

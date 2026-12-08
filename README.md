@@ -1,5 +1,9 @@
 # Lithobox Creator
 
+> **Cette copie est le fork Printland** qui sert l'instance interne <https://litho.3dprintland.fr> :
+> télémétrie et formulaire de retour retirés, aucune requête vers un tiers. Licence
+> AGPL-3.0-or-later inchangée. Modifications, build et déploiement : [PRINTLAND.md](PRINTLAND.md).
+
 **Turn your photos into 3D printable lithophane lamps, light boxes and ornaments, right in the browser.**
 
 **[Open Lithobox Creator at lithobox.app](https://lithobox.app)**

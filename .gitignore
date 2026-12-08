@@ -14,3 +14,7 @@ notebook/
 
 # the classic app checkout made by scripts/build-classic.sh
 .classic-build/
+
+# Printland : secrets de déploiement et artefacts locaux
+.deploy/ftp.conf
+test/e2e/.auth/

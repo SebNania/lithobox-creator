@@ -1,0 +1,7 @@
+# Copier en .deploy/ftp.conf (0600) et remplir. Le fichier est ignoré par git.
+# Compte FTP dédié au sous-domaine (cPanel → Comptes FTP), homedir = le docroot.
+FTP_HOST="ftp.nase5570.odns.fr"
+FTP_USER="litho@3dprintland.fr"
+FTP_PASS="…"
+FTP_SCHEME="ftp"          # FTPS explicite sur le port 21
+DOCROOT=""                # le homedir du compte EST le docroot → laisser vide

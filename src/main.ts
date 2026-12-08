@@ -25,8 +25,6 @@ import { printLayout } from './ui/printlayout';
 import { bounds, printMatrix } from './export/transform';
 import { renderChanges, wireChanges } from './ui/changes';
 import { wireDesign } from './ui/design';
-import { renderFeedback, wireFeedback } from './ui/feedback';
-import { renderRating, wireRating } from './ui/rating';
 import { save, wireExports } from './ui/export';
 import { changedValues, hashFor, readHash } from './ui/hash';
 import { NoViewer, PendingViewer, webglAvailable, type ModelViewer } from './ui/noviewer';
@@ -1205,8 +1203,6 @@ function translateStatic(): void {
   if (noViewer) showNoViewer();
   renderProfile();
   renderChanges();
-  renderFeedback();
-  renderRating();
   renderExportLabel();
   if (last) renderInfo(last);
 }
@@ -1215,8 +1211,6 @@ const returning = (window as { lbReturning?: boolean }).lbReturning === true;
 // the new-design popup first: on that visit the What's new card waits for the next one
 const introShown = wireDesign(returning);
 wireChanges(returning && !introShown, returning);
-wireFeedback(() => shape.id);
-wireRating();
 // the empty preview offers the same sample pictures as the photo step
 $('emptySamples').addEventListener('click', () => void pictures.useSamples());
 onLanguageChange(translateStatic);

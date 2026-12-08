@@ -1,4 +1,5 @@
+# Outil interne Printland — aucune indexation, aucune soumission de sitemap.
+# La page porte aussi une balise canonical vers l'amont (lithobox.app) : les moteurs
+# qui ignorent ce fichier n'indexent donc pas cette copie comme un site distinct.
 User-agent: *
-Allow: /
-
-Sitemap: https://lithobox.app/sitemap.xml
+Disallow: /
