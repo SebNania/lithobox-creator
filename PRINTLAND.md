@@ -66,6 +66,20 @@ Les conflits se concentrent sur `index.html` et `guide.html` (blocs retirés). E
 doute, repartir de la version amont et réappliquer les suppressions plutôt que de
 résoudre à l'aveugle.
 
+## Pièges de maintenance
+
+- **Couper un bloc HTML sans son commentaire casse la mise en page en silence.** Retirer
+  la section `#rate` a emporté le `<!--` du commentaire suivant : le texte restant est devenu
+  un **nœud de texte dans `<main class="layout">`**, donc un *flex item anonyme* (order 0)
+  placé avant `.stage` — 81 px de vide au-dessus de l'aperçu sur téléphone, alors que tous
+  les styles calculés étaient identiques à l'amont. Deux tests e2e (`a11y` phone,
+  `scroll`) l'ont attrapé. Après toute suppression de balisage, vérifier que
+  `dist/index.html` n'a pas de texte parasite dans `.layout`.
+- **`mirror --delete` du `deploy.sh`** exclut `.well-known` (validation AutoSSL),
+  `cgi-bin` et `.htaccess`.
+- **`Ftp/add_ftp` par API** peut créer un compte dont le mot de passe ne passe pas
+  (login 530) : rappeler `Ftp/passwd` avec le même mot de passe puis retester.
+
 ## Hors périmètre
 
 La base lumineuse du produit, l'intégration au catalogue BambuTracker et la fiche
