@@ -65,17 +65,6 @@ test('the guide renders its heading and pictures and loads no three.js', async (
   await expect(page.locator('canvas')).toHaveCount(0);
 });
 
-test('the Feedback button on a guide opens the feedback dialog', async ({ page }) => {
-  await open(page, GUIDE);
-  await expect(page.locator('#feedbackOpen')).toHaveText('Feedback');
-  await page.locator('#feedbackOpen').click();
-  await expect(page.locator('#feedback')).toHaveAttribute('open', '');
-  await expect(page.locator('#feedbackTitle')).not.toBeEmpty();
-  await expect(page.locator('#feedbackMessage')).toBeVisible();
-  await page.locator('#feedbackClose').click();
-  await expect(page.locator('#feedback')).not.toHaveAttribute('open', '');
-});
-
 test('the breadcrumb leads to the guides index and into the app', async ({ page }) => {
   await open(page, GUIDE);
   const crumbs = page.locator('nav.breadcrumb a');

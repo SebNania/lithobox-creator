@@ -329,7 +329,7 @@ describe('shape pages', () => {
     expect(org["name"]).toBe('Lithobox');
     expect(org["url"]).toBe('https://lithobox.app/');
     expect(org["logo"]).toBe('https://lithobox.app/apple-touch-icon.png');
-    expect(org["sameAs"]).toEqual(['https://github.com/Joly0/lithobox-creator']);
+    expect(org["sameAs"]).toEqual(['https://github.com/SebNania/lithobox-creator']);
     // a home page has no visible breadcrumb, so it has no BreadcrumbList node
     expect(localizePage(html, 'de', dict('de'))).not.toContain('BreadcrumbList');
     expect(html).not.toContain('BreadcrumbList');
@@ -713,9 +713,10 @@ describe('guide pages', () => {
   it('loads no app bundle on a guide page: only the guide entry', () => {
     const scripts = [...template.matchAll(/<script type="module" src="([^"]+)"/g)].map((m) => m[1]);
     expect(scripts).toEqual(['/src/guide.ts']);
-    // the entry imports the translations, the feedback module and its stylesheet, nothing else
+    // the entry imports the translations and its stylesheet, nothing else
+    // (Printland: the feedback module is not part of this build)
     const imports = [...readFileSync('src/guide.ts', 'utf8').matchAll(/^import .*'([^']+)';$/gm)].map((m) => m[1]);
-    expect(imports).toEqual(['./i18n', './ui/feedback', './guide.css']);
+    expect(imports).toEqual(['./i18n', './guide.css']);
   });
 });
 

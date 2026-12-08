@@ -63,7 +63,9 @@ export async function download(
 ): Promise<Buffer> {
   // after a download the phone slides the rating strip in over the bar: dismiss it,
   // unless the test wants to check it (the feedback spec does)
-  if (!keepRating) {
+  // Printland: the rating strip (#rate) is not part of this build, so the guard only
+  // runs when the element is present
+  if (!keepRating && (await page.locator('#rate').count()) > 0) {
     const rate = page.locator('#rate');
     if (((await rate.getAttribute('class')) ?? '').includes('open')) {
       await page.locator('#rateClose').click();

@@ -62,7 +62,9 @@ fi
 [[ -d dist ]] || { echo "❌ dist/ absent — lancer npm run build" >&2; exit 1; }
 
 echo "▸ miroir dist/ → ${FTP_HOST}:${DOCROOT:-/} ${DRY}"
-lftp_run "mirror -R --delete --parallel=3 --verbose=1 $DRY dist/ ${DOCROOT:-/}; bye" 2>&1 | grep -vE "^(Total|Making|Transferring)" | tail -40
+# -x : ne PAS toucher à .well-known (validation HTTP-01 d'AutoSSL) ni à cgi-bin,
+# que le miroir --delete supprimait au premier déploiement (vécu le 08/12/2026).
+lftp_run "mirror -R --delete -x ^\\.well-known -x ^cgi-bin --parallel=3 --verbose=1 $DRY dist/ ${DOCROOT:-/}; bye" 2>&1 | grep -vE "^(Total|Making|Transferring)" | tail -40
 
 echo "▸ .htaccess (déposé depuis .deploy/htaccess, nom sans point dans le dépôt)"
 lftp_run "cd ${DOCROOT:-/}; put .deploy/htaccess -o .htaccess; ls -la .htaccess; bye"

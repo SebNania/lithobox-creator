@@ -39,7 +39,6 @@ test('the file pickers are keyboard buttons over labelled hidden inputs', async 
   const pairs = [
     ['#projectOpen', '#projectFile'],
     ['#profileLoad', '#profileFile'],
-    ['#feedbackShotAdd', '#feedbackShotFile'],
   ] as const;
   for (const [button, input] of pairs) {
     expect(await page.locator(button).evaluate((el) => el.tagName)).toBe('BUTTON');
@@ -54,10 +53,6 @@ test('the file pickers are keyboard buttons over labelled hidden inputs', async 
   await page.locator('#tab-print').click();
   await page.locator('#profileBox summary').click();
   expect(await enterOpensInput(page, '#profileLoad', '#profileFile')).toBe(1);
-
-  await page.locator('#feedbackOpen').click();
-  await expect(page.locator('#feedback')).toHaveAttribute('open', '');
-  expect(await enterOpensInput(page, '#feedbackShotAdd', '#feedbackShotFile')).toBe(1);
 });
 
 test('progress and failures are live regions, and About closes with Escape', async ({ page }) => {
@@ -103,7 +98,6 @@ test.describe('phone', () => {
     await built(page);
 
     // the phone layout hides .btn-text, so the names have to come from aria-label
-    await expect(page.locator('#feedbackOpen')).toHaveAttribute('aria-label', /Feedback/);
     await expect(page.locator('#about summary')).toHaveAttribute('aria-label', /About/);
 
     // the progress row keeps its one-line height on a phone too
